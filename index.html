@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05070A">
+<title>实时数据大屏 · 工作室</title>
+<meta name="description" content="数据上墙，<em>现场就能看</em>。 参与人数、答题人次、平均正确率和奖品发放实时刷新；全部为演示脚本模拟，不是真实参与记录。">
+<meta name="application-name" content="实时数据大屏">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="实时数据大屏">
+<link rel="apple-touch-icon" href="assets/app-icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2348C7FF'/%3E%3Crect x='8' y='8' width='6' height='6' fill='%23041018'/%3E%3Crect x='18' y='8' width='6' height='6' fill='%23041018'/%3E%3Crect x='8' y='18' width='6' height='6' fill='%23041018'/%3E%3Crect x='18' y='18' width='6' height='6' fill='none' stroke='%23041018' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=20261209c">
+<link rel="stylesheet" href="assets/tool.css?v=20261209c">
+<link rel="stylesheet" href="assets/demo.css?v=20261209b">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip mono" href="#main">跳到正文</a>
+
+<header class="app-top">
+  <div class="wrap nav">
+    <a class="brand" href="https://studio.jevious.top/" aria-label="工作室 首页">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30"/>
+        <rect x="8" y="8" width="6" height="6" fill="currentColor"/><rect x="18" y="8" width="6" height="6" fill="currentColor"/><rect x="8" y="18" width="6" height="6" fill="currentColor"/><rect x="18.9" y="18.9" width="4.2" height="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="brand-name">工作室</span>
+        <span class="brand-sub">GOV / ENTERPRISE</span>
+      </span>
+    </a>
+    <span class="app-title">实时数据大屏</span>
+    <div class="nav-tools">
+      <a class="ghost-link" href="https://studio.jevious.top/">
+        <span>返回官网</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </a>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="app-main">
+  <div class="wrap">
+    <div class="app-head">
+      <h1>数据上墙，<em>现场就能看</em>。</h1>
+      <p class="lede">参与人数、答题人次、平均正确率和奖品发放实时刷新；全部为演示脚本模拟，不是真实参与记录。</p>
+      <div class="tl-note">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M8 7.2v4M8 4.9v.9"/></svg>
+        <span>大屏离开视口会自动暂停刷新，现场投屏时可手动暂停。</span>
+      </div>
+    </div>
+
+<div class="board" id="boardPanel" aria-label="实时数据大屏演示">
+        <div class="board-head">
+          <div class="board-title"><span class="live" aria-hidden="true"></span>实时数据大屏 · 演示</div>
+          <div class="board-meta"><span id="boardClock">00:00:00</span> · 呼伦贝尔市 · 模拟数据</div>
+        </div>
+
+        <div class="board-kpis">
+          <div class="bk"><div class="lb">参与人数</div><div class="v" id="kPeople">0</div></div>
+          <div class="bk"><div class="lb">答题人次</div><div class="v" id="kAnswers">0</div></div>
+          <div class="bk"><div class="lb">平均正确率</div><div class="v" id="kRate">0<small>%</small></div></div>
+          <div class="bk"><div class="lb">奖品发放</div><div class="v" id="kPrizes">0</div></div>
+        </div>
+
+        <div class="board-body">
+          <div class="bpanel">
+            <div class="bpanel-h"><span>各旗市区参与人数</span><span><b>TOP 6</b> · 实时</span></div>
+            <div class="chart" id="chart"></div>
+            <div class="blabels" id="chartLabels"></div>
+          </div>
+
+          <div class="bright">
+            <div class="bpanel">
+              <div class="bpanel-h"><span>答题通过率</span><span><b>LIVE</b></span></div>
+              <div class="donut-wrap">
+                <div class="donut" id="donut"><b id="donutVal">0%</b></div>
+                <div class="donut-legend">
+                  <b id="passNum">0</b> 人已通过
+                  <span>答对 4 题及以上</span>
+                  <span id="failNum">0 人未通过</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bpanel">
+              <div class="bpanel-h"><span>实时答题</span><span><b>LIVE</b></span></div>
+              <div class="feed" id="feed"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="board-foot">
+          <span>数据由演示脚本模拟生成 · 非真实参与记录</span>
+          <button class="board-btn" type="button" id="boardToggle">暂停演示</button>
+        </div>
+      </div>
+
+    <div class="app-foot">
+<nav class="tool-switch" aria-label="更多演示">
+        <span class="lb">更多演示</span>
+        <a href="https://zhangshaohua12138.github.io/studio-quiz/">答题 H5</a>
+        <a href="./" aria-current="page">实时大屏</a>
+        <a href="https://studio.jevious.top/demo.html">全部小系统</a>
+      </nav>
+      <p class="app-copy">© 2026 工作室 · 演示数据，不采集信息 · <a href="https://studio.jevious.top/">studio.jevious.top</a></p>
+    </div>
+  </div>
+</main>
+
+<script src="assets/main.js?v=20261209d"></script>
+<script src="assets/demo.js?v=20261203a"></script>
+</body>
+</html>

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FAF9F5">
 <title>实时数据大屏 · 工作室</title>
-<meta name="description" content="把现场数据投到大屏：指标卡、排行榜、人次趋势曲线，演示与真实录入两种模式。纯前端，数据只留在本机浏览器。">
+<meta name="description" content="把现场数据投到大屏：指标卡、排行榜、人次趋势曲线，演示与真实录入两种模式。数据存单位服务器，换设备也是同一块屏；没网自动存本机。">
 <meta name="application-name" content="实时数据大屏">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-title" content="实时数据大屏">
 <link rel="apple-touch-icon" href="assets/app-icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23CC785C'/%3E%3Crect x='8' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='8' y='18' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='18' width='6' height='6' fill='none' stroke='%23FAF9F5' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=20261214a">
-<link rel="stylesheet" href="assets/tool.css?v=20261214a">
-<link rel="stylesheet" href="assets/tool-board.css?v=20261214a">
+<link rel="stylesheet" href="assets/style.css?v=20261214l">
+<link rel="stylesheet" href="assets/tool.css?v=20261214l">
+<link rel="stylesheet" href="assets/tool-board.css?v=20261214l">
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -55,7 +55,7 @@
         <button type="button" data-mode="demo" aria-pressed="true">演示模式</button>
         <button type="button" data-mode="real" aria-pressed="false">真实录入</button>
       </div>
-      <span class="bd-store" id="storeBadge" title="数据存储位置">本地模式</span>
+      <span class="bd-store" id="storeBadge" title="数据存储位置">检查中</span>
       <div class="bd-actions">
         <button class="btn ghost sm" type="button" id="editBtn" aria-pressed="false">编辑数据</button>
         <button class="btn ghost sm" type="button" id="pauseBtn" aria-pressed="false">暂停</button>
@@ -130,13 +130,13 @@
             <li>点「编辑数据」可改标题、指标名称/数值/单位，指标支持 4-6 个，排行项可增删。</li>
             <li>「暂停」同时停住演示跳动和排行滚动，适合定格讲解。</li>
             <li>「全屏」把大屏铺满显示器；「导出快照」用浏览器打印，可存成 PDF 或直接打印。</li>
-            <li>所有修改实时存到本机浏览器，刷新、关掉再开都还在。工具栏右侧小字显示当前是「本地模式」还是「已连接」。</li>
+            <li>所有修改实时存到服务器，刷新、关掉再开、换台电脑都还在。工具栏右侧小字显示当前是「已连接」还是「本地模式（离线）」。</li>
           </ul>
         </div>
         <div>
           <h4>注意事项</h4>
           <ul>
-            <li>默认是本地模式：数据只存在当前浏览器里，换浏览器、换设备或清理站点数据都会丢。要让多台设备看同一块屏，需要按 README 里的接口约定接上服务端（`window.STUDIO_STORE_MODE = 'remote'`）。</li>
+            <li>默认就连服务器：改动实时同步，另一台电脑、手机打开同一地址看到的是同一块屏。现场没网时自动改存本机，右上角标出「本地模式（离线）」，联网后刷新即可继续共享。</li>
             <li>大屏里显示的数据仅供参考，不作为正式统计口径。</li>
             <li>全屏后按 Esc 退出；投屏建议用同一台机器操作，避免多端同时改。</li>
             <li>「清空数值」只把数字归零，保留标题和结构；「恢复演示数据」回到出厂样子。</li>
@@ -156,8 +156,9 @@
   </div>
 </main>
 
-<script src="assets/main.js?v=20261214a"></script>
-<script src="assets/store-board.js?v=20261214a"></script>
-<script src="assets/board.js?v=20261214a"></script>
+<script src="assets/main.js?v=20261214l"></script>
+<script src="assets/studio-store.js?v=20261214l"></script>
+<script src="assets/store-board.js?v=20261214l"></script>
+<script src="assets/board.js?v=20261214l"></script>
 </body>
 </html>

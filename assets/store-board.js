@@ -18,7 +18,17 @@
 
   var listeners = [];
   var remoteDown = false;
-  var requested = String(window.STUDIO_STORE_MODE || "local").toLowerCase() === "remote" ? "remote" : "local";
+  // 现场多设备用同一链接打开时，可用查询参数覆盖：?store=remote&api=http://192.168.1.10:8787/api&session=s1
+  var params = (function(){
+    try { return new URLSearchParams(window.location.search); } catch (e){ return null; }
+  })();
+  function param(name){
+    if (!params) return "";
+    var v = params.get(name);
+    return v == null ? "" : String(v).trim();
+  }
+  var requested = String((param("store") || window.STUDIO_STORE_MODE) || "local").toLowerCase() === "remote" ? "remote" : "local";
+  if (param("api")) window.STUDIO_API = param("api");
 
   function ls(){
     try { return window.localStorage; } catch (e){ return null; }
@@ -51,6 +61,9 @@
     try { st.setItem(META_KEY, JSON.stringify(m)); } catch (e){}
   }
   var meta = readMeta();
+  // 同一场活动多台设备用 ?session=s20261214 对齐场次
+  var wantSession = String(param("session") || window.STUDIO_SESSION || "").trim().slice(0, 40);
+  if (wantSession) meta.sessionId = wantSession;
   writeMeta(meta);
 
   function sessionId(){ return meta.sessionId; }

@@ -42,6 +42,8 @@ self.addEventListener("fetch", function(e){
   var req = e.request;
   if (req.method !== "GET") return;
   if (new URL(req.url).origin !== self.location.origin) return;
+  // 接口请求不进缓存，否则 remote 模式会读到上一次的旧数据
+  if (new URL(req.url).pathname.indexOf("/api/") === 0) return;
 
   // 页面导航：先走网络，断网时回落到缓存的入口页
   if (req.mode === "navigate"){

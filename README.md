@@ -54,6 +54,8 @@ BoardStore.onStatus(fn)                   // 订阅存储状态变化，用于�
 | local（默认） | 不设置或 `window.STUDIO_STORE_MODE = 'local'` | 本机 `localStorage`，key 为 `studio-board-<场次>:<key>` |
 | remote | `window.STUDIO_STORE_MODE = 'remote'`，可选 `window.STUDIO_API = '/api'` | 服务端 REST 接口 |
 
+现场多台设备直接发同一个带参数的链接即可对齐场次：`?store=remote&api=http://192.168.1.10:8787/api&session=s20261214`。
+
 remote 请求失败会立刻回落到 local，徽标显示「本地模式 · 服务端不可用」，页面不中断。想切回 remote 需要刷新页面。
 
 **场次（session）**：key 里带场次号，默认是当天日期（`s20261214`）。`BoardStore.setSession('sxxx')` 可切场次，多场活动互不干扰，也为服务端按场次汇总留好位置。
@@ -74,14 +76,24 @@ DELETE <base>/board/items?session=<sid>                  -> 清空该场次全�
 
 ## 本地运行
 
-直接双击 `index.html` 可用；想完整测 Service Worker，起一个静态服务：
+直接双击 `index.html` 可用（local 模式）；想完整测 Service Worker，起一个静态服务：
 
 ```bash
 cd studio-board
 python -m http.server 8000
 ```
 
-然后访问 <http://localhost:8000/>。
+要跑 remote 模式、让多台设备共用同一份数据，用自带的零依赖服务端（Node 18+）：
+
+```bash
+node server.mjs            # 默认 8787 端口
+```
+
+- 本机：<http://localhost:8787/>
+- 大屏 / 手机：`http://<本机 IP>:8787/?store=remote&api=http://<本机 IP>:8787/api&session=s20261214`
+- 数据文件：`.data/board.json`，删掉即清空
+
+地址参数优先级高于全局变量：`?store=remote`、`?api=...`、`?session=...`。
 
 ## 部署
 
@@ -103,6 +115,7 @@ Service Worker 有缓存，更新资源时记得改两处版本号：
 - 新增「演示模式 / 真实录入」切换、全屏、导出快照。
 - 数据存 `localStorage`，新增「恢复演示数据」「清空数值」。
 - 新增使用说明区、打印样式、响应式适配、`manifest.json` 补全、`sw.js` 离线缓存。
+- 新增零依赖 `server.mjs`：静态托管 + remote 接口，支持局域网多设备读写同一场次。
 
 ### 2026-12-09
 

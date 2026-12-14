@@ -110,13 +110,21 @@
   state.prevRank = {};
 
   var saveTimer = null;
+  function persistNow(){
+    BoardStore.set(STORE_KEY, {
+      mode: state.mode, title: state.title, kpis: state.kpis, rows: state.rows
+    });
+  }
+  // 200ms 合并连续输入；标签页切走或关闭时立刻落盘
   function save(){
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function(){
-      BoardStore.set(STORE_KEY, {
-        mode: state.mode, title: state.title, kpis: state.kpis, rows: state.rows
-      });
-    }, 200);
+    saveTimer = setTimeout(persistNow, 200);
+  }
+  function flushSave(){
+    if (!saveTimer) return;
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    persistNow();
   }
 
   function historyValues(){
@@ -672,6 +680,8 @@
     }
 
     window.addEventListener("resize", function(){ drawSpark(); });
+    document.addEventListener("visibilitychange", function(){ if (document.hidden) flushSave(); });
+    window.addEventListener("pagehide", flushSave);
 
     // 首次渲染时把所有名次登记下来，避免首屏全是绿色箭头
     syncToolbar();

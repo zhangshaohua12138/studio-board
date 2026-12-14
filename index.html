@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#05070A">
+<meta name="theme-color" content="#FAF9F5">
 <title>实时数据大屏 · 工作室</title>
-<meta name="description" content="数据上墙，<em>现场就能看</em>。 参与人数、答题人次、平均正确率和奖品发放实时刷新；全部为演示脚本模拟，不是真实参与记录。">
+<meta name="description" content="把现场数据投到大屏：指标卡、排行榜、人次趋势曲线，演示与真实录入两种模式。纯前端，数据只留在本机浏览器。">
 <meta name="application-name" content="实时数据大屏">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="实时数据大屏">
 <link rel="apple-touch-icon" href="assets/app-icon-192.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2348C7FF'/%3E%3Crect x='8' y='8' width='6' height='6' fill='%23041018'/%3E%3Crect x='18' y='8' width='6' height='6' fill='%23041018'/%3E%3Crect x='8' y='18' width='6' height='6' fill='%23041018'/%3E%3Crect x='18' y='18' width='6' height='6' fill='none' stroke='%23041018' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=20261209c">
-<link rel="stylesheet" href="assets/tool.css?v=20261209c">
-<link rel="stylesheet" href="assets/demo.css?v=20261209b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23CC785C'/%3E%3Crect x='8' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='8' y='18' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='18' width='6' height='6' fill='none' stroke='%23FAF9F5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=20261214a">
+<link rel="stylesheet" href="assets/tool.css?v=20261214a">
+<link rel="stylesheet" href="assets/tool-board.css?v=20261214a">
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -49,57 +49,105 @@
 
 <main id="main" class="app-main">
   <div class="wrap">
-    
 
-<div class="board" id="boardPanel" aria-label="实时数据大屏演示">
-        <div class="board-head">
-          <div class="board-title"><span class="live" aria-hidden="true"></span>实时数据大屏 · 演示</div>
-          <div class="board-meta"><span id="boardClock">00:00:00</span> · 呼伦贝尔市 · 模拟数据</div>
-        </div>
+    <div class="bd-toolbar">
+      <div class="bd-seg" role="group" aria-label="运行模式">
+        <button type="button" data-mode="demo" aria-pressed="true">演示模式</button>
+        <button type="button" data-mode="real" aria-pressed="false">真实录入</button>
+      </div>
+      <span class="bd-store" id="storeBadge" title="数据存储位置">本地模式</span>
+      <div class="bd-actions">
+        <button class="btn ghost sm" type="button" id="editBtn" aria-pressed="false">编辑数据</button>
+        <button class="btn ghost sm" type="button" id="pauseBtn" aria-pressed="false">暂停</button>
+        <button class="btn ghost sm" type="button" id="fullBtn">全屏</button>
+        <button class="btn ghost sm" type="button" data-print>导出快照</button>
+        <button class="btn ghost sm" type="button" id="resetBtn">恢复演示数据</button>
+        <button class="btn ghost sm" type="button" id="clearBtn">清空数值</button>
+      </div>
+    </div>
 
-        <div class="board-kpis">
-          <div class="bk"><div class="lb">参与人数</div><div class="v" id="kPeople">0</div></div>
-          <div class="bk"><div class="lb">答题人次</div><div class="v" id="kAnswers">0</div></div>
-          <div class="bk"><div class="lb">平均正确率</div><div class="v" id="kRate">0<small>%</small></div></div>
-          <div class="bk"><div class="lb">奖品发放</div><div class="v" id="kPrizes">0</div></div>
-        </div>
+    <section class="board" id="boardPanel" aria-label="实时数据大屏">
+      <div class="board-head">
+        <div class="board-title"><span class="live" id="liveDot" aria-hidden="true"></span><span id="boardTitle">实时数据大屏</span></div>
+        <div class="board-meta"><span id="sessionNote">场次 —</span><span id="boardClock">--:--:--</span><span id="boardMode">演示模式</span></div>
+      </div>
 
-        <div class="board-body">
-          <div class="bpanel">
-            <div class="bpanel-h"><span>各旗市区参与人数</span><span><b>TOP 6</b> · 实时</span></div>
-            <div class="chart" id="chart"></div>
-            <div class="blabels" id="chartLabels"></div>
-          </div>
-
-          <div class="bright">
-            <div class="bpanel">
-              <div class="bpanel-h"><span>答题通过率</span><span><b>LIVE</b></span></div>
-              <div class="donut-wrap">
-                <div class="donut" id="donut"><b id="donutVal">0%</b></div>
-                <div class="donut-legend">
-                  <b id="passNum">0</b> 人已通过
-                  <span>答对 4 题及以上</span>
-                  <span id="failNum">0 人未通过</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="bpanel">
-              <div class="bpanel-h"><span>实时答题</span><span><b>LIVE</b></span></div>
-              <div class="feed" id="feed"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="board-foot">
-          <span>数据由演示脚本模拟生成 · 非真实参与记录</span>
-          <button class="board-btn" type="button" id="boardToggle">暂停演示</button>
+      <div class="bd-editbar" id="editBar" hidden>
+        <label>大屏标题<input type="text" id="titleIn" maxlength="40"></label>
+        <div class="bd-editbar-act">
+          <button type="button" id="addKpi">+ 添加指标</button>
+          <button type="button" id="addRow">+ 添加排行项</button>
         </div>
       </div>
 
+      <div class="board-kpis" id="kpiWrap"></div>
+
+      <div class="board-body">
+        <div class="bpanel">
+          <div class="bpanel-h"><span>参与排行</span><span><b id="rankMeta">共 0 项</b> · 实时</span></div>
+          <div class="rank-list" id="rankList" tabindex="0" aria-label="参与排行列表"></div>
+        </div>
+
+        <div class="bright">
+          <div class="bpanel">
+            <div class="bpanel-h"><span>人次趋势</span><span><b id="sparkMeta">等待数据</b></span></div>
+            <div class="spark-wrap"><canvas id="spark" aria-label="近若干次刷新的答题人次曲线"></canvas></div>
+            <div class="spark-legend">
+              <span><i></i>答题人次</span>
+              <span id="sparkRange">—</span>
+            </div>
+          </div>
+
+          <div class="bpanel">
+            <div class="bpanel-h"><span>结构概览</span><span><b>LIVE</b></span></div>
+            <div class="bd-side" id="sideStats"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="board-foot">
+        <span id="srcNote">演示脚本模拟生成 · 非真实参与记录</span>
+        <span id="updAt">更新于 --:--:--</span>
+      </div>
+    </section>
+
+    <details class="manual" id="manual">
+      <summary>使用说明</summary>
+      <div class="manual-grid">
+        <div>
+          <h4>适用场景</h4>
+          <ul>
+            <li>培训、宣讲、知识竞赛现场，投到会场大屏或电视上滚动展示进度。</li>
+            <li>活动报到处用平板循环播放报名人数、参与数据。</li>
+            <li>内部汇报时当作一页「数据墙」，边讲边手动改数。</li>
+            <li>需要离线也能用的场合：断网后照样显示（装过一次会有缓存）。</li>
+          </ul>
+        </div>
+        <div>
+          <h4>怎么操作</h4>
+          <ul>
+            <li>顶部选择「演示模式」自动跳动；「真实录入」只有你手动输入才会变。</li>
+            <li>点「编辑数据」可改标题、指标名称/数值/单位，指标支持 4-6 个，排行项可增删。</li>
+            <li>「暂停」同时停住演示跳动和排行滚动，适合定格讲解。</li>
+            <li>「全屏」把大屏铺满显示器；「导出快照」用浏览器打印，可存成 PDF 或直接打印。</li>
+            <li>所有修改实时存到本机浏览器，刷新、关掉再开都还在。工具栏右侧小字显示当前是「本地模式」还是「已连接」。</li>
+          </ul>
+        </div>
+        <div>
+          <h4>注意事项</h4>
+          <ul>
+            <li>默认是本地模式：数据只存在当前浏览器里，换浏览器、换设备或清理站点数据都会丢。要让多台设备看同一块屏，需要按 README 里的接口约定接上服务端（`window.STUDIO_STORE_MODE = 'remote'`）。</li>
+            <li>大屏里显示的数据仅供参考，不作为正式统计口径。</li>
+            <li>全屏后按 Esc 退出；投屏建议用同一台机器操作，避免多端同时改。</li>
+            <li>「清空数值」只把数字归零，保留标题和结构；「恢复演示数据」回到出厂样子。</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
     <div class="app-foot">
-<nav class="tool-switch" aria-label="更多演示">
-        <span class="lb">更多演示</span>
+      <nav class="tool-switch" aria-label="更多演示">
+        <span class="lb">更多工具</span>
         <a href="https://zhangshaohua12138.github.io/studio-quiz/">答题 H5</a>
         <a href="./" aria-current="page">实时大屏</a>
         <a href="https://studio.jevious.top/demo.html">全部小系统</a>
@@ -108,7 +156,8 @@
   </div>
 </main>
 
-<script src="assets/main.js?v=20261209d"></script>
-<script src="assets/demo.js?v=20261203a"></script>
+<script src="assets/main.js?v=20261214a"></script>
+<script src="assets/store-board.js?v=20261214a"></script>
+<script src="assets/board.js?v=20261214a"></script>
 </body>
 </html>

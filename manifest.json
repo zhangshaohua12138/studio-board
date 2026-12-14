@@ -1,13 +1,15 @@
 {
   "name": "实时数据大屏 · 工作室",
   "short_name": "实时数据大屏",
+  "description": "指标卡、排行榜、人次趋势曲线，演示与真实录入两种模式，纯前端零依赖。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#05070A",
-  "theme_color": "#05070A",
+  "background_color": "#FAF9F5",
+  "theme_color": "#FAF9F5",
+  "categories": ["productivity", "utilities"],
   "icons": [
     {
       "src": "assets/app-icon-192.png",

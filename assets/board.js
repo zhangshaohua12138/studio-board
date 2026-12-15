@@ -4,6 +4,12 @@
 
   var STORE_KEY = "state";
   var MIN_KPI = 4, MAX_KPI = 6, MAX_HIST = 40, TICK_MS = 2200;
+  /* 场次码 sYYYYMMDD（旧版本自动生成）只展示成人能读的日期，不再把原始 id 甩到界面上 */
+  function sessionLabel(sid){
+    var m = /^s(\d{4})(\d{2})(\d{2})$/.exec(String(sid || ""));
+    if (m) return m[1] + "-" + m[2] + "-" + m[3];
+    return String(sid || "").slice(0, 20) || "默认场次";
+  }
   var $ = function(id){ return document.getElementById(id); };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -34,28 +40,28 @@
   function defaults(){
     return {
       mode: "demo",
-      title: "呼伦贝尔市 · 安全生产知识竞赛 · 实时数据",
+      title: "某知识竞赛 · 现场数据",
       kpis: [
         { id: "people",  label: "参与人数",   value: 48213,  unit: "",  dec: 0 },
         { id: "answers", label: "答题人次",   value: 132806, unit: "",  dec: 0 },
         { id: "rate",    label: "平均正确率", value: 86.4,   unit: "%", dec: 1 },
         { id: "prizes",  label: "奖品发放",   value: 18420,  unit: "件", dec: 0 },
-        { id: "units",   label: "覆盖旗市区", value: 14,     unit: "个", dec: 0 }
+        { id: "units",   label: "覆盖站点",   value: 14,     unit: "个", dec: 0 }
       ],
       rows: [
-        { name: "海拉尔区", value: 9860 },
-        { name: "满洲里市", value: 7420 },
-        { name: "牙克石市", value: 6150 },
-        { name: "扎兰屯市", value: 5480 },
-        { name: "阿荣旗", value: 4230 },
-        { name: "鄂温克旗", value: 3870 },
-        { name: "莫力达瓦旗", value: 3620 },
-        { name: "额尔古纳市", value: 3140 },
-        { name: "新巴尔虎左旗", value: 2760 },
-        { name: "新巴尔虎右旗", value: 2410 },
-        { name: "陈巴尔虎旗", value: 2180 },
-        { name: "鄂伦春旗", value: 1950 },
-        { name: "根河市", value: 1720 }
+        { name: "第一组", value: 9860 },
+        { name: "第二组", value: 7420 },
+        { name: "第三组", value: 6150 },
+        { name: "第四组", value: 5480 },
+        { name: "第五组", value: 4230 },
+        { name: "第六组", value: 3870 },
+        { name: "第七组", value: 3620 },
+        { name: "第八组", value: 3140 },
+        { name: "第九组", value: 2760 },
+        { name: "第十组", value: 2410 },
+        { name: "第十一组", value: 2180 },
+        { name: "第十二组", value: 1950 },
+        { name: "第十三组", value: 1720 }
       ],
       history: []
     };
@@ -316,26 +322,40 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    var padT = 12, padB = 16;
-    ctx.strokeStyle = "rgba(160,157,150,.22)";
-    ctx.lineWidth = 1;
-    for (var g = 0; g <= 3; g++){
-      var gy = Math.round(padT + (h - padT - padB) * g / 3) + .5;
-      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-    }
-
+    var padT = 16, padB = 18, padL = 4;
     var data = historyValues().slice(-MAX_HIST);
     if (data.length < 2){
+      ctx.strokeStyle = "rgba(160,157,150,.22)";
+      ctx.lineWidth = 1;
+      for (var g = 0; g <= 3; g++){
+        var gy0 = Math.round(padT + (h - padT - padB) * g / 3) + .5;
+        ctx.beginPath(); ctx.moveTo(padL, gy0); ctx.lineTo(w - 4, gy0); ctx.stroke();
+      }
       ctx.fillStyle = "#8C877D";
       ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
       ctx.fillText("再刷新一次就开始画曲线", 6, Math.round(h / 2));
+      var cv0 = $("spark");
+      if (cv0) cv0.setAttribute("aria-label", "人次趋势曲线：等待更多刷新数据");
       return;
     }
 
     var min = Math.min.apply(null, data), max = Math.max.apply(null, data);
     var span = (max - min) || 1;
+    /* 极值标签放右侧：先按最宽那条（含千分位）量文字宽度，再给 padR 留够，避免数字被右边裁掉 */
+    var fMax = "高 " + fmt(max, 0), fMin = "低 " + fmt(min, 0);
+    ctx.font = "10px ui-monospace, Menlo, Consolas, monospace";
+    var labelW = Math.ceil(Math.max(ctx.measureText(fMax).width, ctx.measureText(fMin).width)) + 12;
+    var padR = Math.min(Math.max(46, labelW), Math.floor(w * 0.36));
     var top = padT, bottom = h - padB;
-    function xAt(i){ return 1 + (w - 2) * i / (data.length - 1); }
+
+    ctx.strokeStyle = "rgba(160,157,150,.22)";
+    ctx.lineWidth = 1;
+    for (var g = 0; g <= 3; g++){
+      var gy = Math.round(padT + (h - padT - padB) * g / 3) + .5;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(w - padR + 6, gy); ctx.stroke();
+    }
+
+    function xAt(i){ return padL + (w - padL - padR) * i / (data.length - 1); }
     function yAt(v){ return bottom - (v - min) / span * (bottom - top); }
 
     var grad = ctx.createLinearGradient(0, top, 0, bottom);
@@ -362,30 +382,63 @@
     ctx.fillStyle = "#E08D72";
     ctx.fill();
 
-    ctx.fillStyle = "#8C877D";
+    /* 标签贴右内缘右对齐：无论数字多长都落在 canvas 内，不会被描边裁掉 */
+    var labelX = w - 6;
     ctx.font = "10px ui-monospace, Menlo, Consolas, monospace";
-    ctx.fillText(fmt(max, 0), 3, top + 8);
-    ctx.fillText(fmt(min, 0), 3, bottom - 2);
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "right";
+    var maxY = clamp(top + 2, 10, h - 22);
+    var minY = clamp(h - 10, maxY + 12, h - 8);
+    ctx.fillStyle = "#D5CFC4";
+    ctx.fillText(fMax, labelX, maxY);
+    ctx.fillStyle = "#A8A399";
+    ctx.fillText(fMin, labelX, minY);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
 
     var meta = $("sparkMeta"), range = $("sparkRange");
     if (meta) meta.textContent = "近 " + data.length + " 次刷新";
     if (range) range.textContent = fmt(data[0], 0) + " → " + fmt(data[data.length - 1], 0);
+    var cv = $("spark");
+    if (cv){
+      cv.setAttribute("role", "img");
+      cv.setAttribute("aria-label", "人次趋势曲线：近 " + data.length + " 次刷新，从 " + fmt(data[0], 0) + " 到 " + fmt(data[data.length - 1], 0));
+    }
   }
 
   /* ---------- 结构概览 ---------- */
+  /* 每一项都按「名称 → 指标」的语义匹配来算，匹配不到就隐藏该项，不再按固定 id 硬算。
+     改指标名之后旧含义的算式会自然消失，不会出现名字与算式对不上的情况。 */
+  function findKpi(test){
+    for (var i = 0; i < state.kpis.length; i++){ if (test(state.kpis[i])) return state.kpis[i]; }
+    return null;
+  }
+  function has(label, re){ return re.test(String(label || "")); }
+
   function renderSide(){
     var box = $("sideStats");
     if (!box) return;
-    var people = kpiById("people"), ans = kpiById("answers"), prizes = kpiById("prizes");
     var rows = [];
-    if (people && ans && people.value) rows.push(["人均答题", (ans.value / people.value).toFixed(2) + " 次"]);
+    var people = findKpi(function(k){ return has(k.label, /参与人数|参与/); });
+    var ans = findKpi(function(k){ return has(k.label, /答题人次|人次/); });
+    var prizes = findKpi(function(k){ return has(k.label, /奖品/); });
+    var rate = findKpi(function(k){ return has(k.label, /正确率|准确率/); });
+
+    /* 人均答题 = 答题人次 ÷ 参与人数（名称与算式一致） */
+    if (ans && people && people.value) rows.push(["人均答题", (ans.value / people.value).toFixed(2) + " 次"]);
+    /* 奖品覆盖率 = 奖品发放 ÷ 参与人数 */
     if (people && prizes && people.value) rows.push(["奖品覆盖率", (prizes.value / people.value * 100).toFixed(1) + "%"]);
-    if (people && ans && ans.value) rows.push(["参与占答题比", (people.value / ans.value * 100).toFixed(1) + "%"]);
+    if (rate && isFinite(rate.value)) rows.push(["平均正确率", Number(rate.value).toFixed(1) + "%"]);
+
     var sorted = state.rows.slice().sort(function(a, b){ return b.value - a.value; });
     if (sorted.length){
       rows.push(["榜首", sorted[0].name]);
       rows.push(["末位", sorted[sorted.length - 1].name]);
       rows.push(["首末差", fmt(sorted[0].value - sorted[sorted.length - 1].value, 0)]);
+    }
+    if (!rows.length){
+      box.innerHTML = '<div class="side-empty"><span>指标名称未匹配</span><b>按名称自动隐藏</b></div>';
+      return;
     }
     box.innerHTML = rows.map(function(r){
       return "<div><span>" + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b></div>";
@@ -393,6 +446,38 @@
   }
 
   /* ---------- 演示跳动 ---------- */
+  /* 演示模式的数量类指标分两种：
+     - 覆盖范围类（覆盖/站点/场地/社区/学校…，单位 个/件/人）：有固定的合理区间 [1,14]。
+       上限是常量而不是「当前值」——把当前值当上限时，用户改成 22 就永远 22（越界不封顶），
+       改成 3 就永远 3（永不增长），而 A3 要的是「缓慢进入合理区间」。
+     - 其余数量类（人次、参与人数）：上限 = 当前值 × 1.25，保持原有行为不变。
+     - 百分数由 tick 单独处理，不走这里。 */
+  var DEMO_RANGE_CAP = 14, DEMO_RANGE_FLOOR = 1;
+  var DEMO_RANGE_RE = /覆盖|站点|场地|区域|社区|学校|街道|乡镇|村|队|组|单位|部门|旗市区/;
+
+  function demoRange(k){
+    if (!k) return false;
+    var u = String(k.unit || "").replace(/\s/g, "");
+    if (u !== "个" && u !== "件" && u !== "人") return false;
+    return DEMO_RANGE_RE.test(k.label || "");
+  }
+
+  function demoCap(k){
+    if (!k) return null;
+    var u = String(k.unit || "").replace(/\s/g, "");
+    if (u !== "个" && u !== "件" && u !== "人") return null;
+    var base = Number(k.value) || 0;
+    if (base <= 0) return null;
+    if (demoRange(k)) return DEMO_RANGE_CAP;
+    return Math.round(base * 1.25);
+  }
+
+  /* 覆盖类：编辑越界、载入旧数据时都夹回 [1,14]；tick 每轮也夹一次，所以不需要在别处再补。 */
+  function clampRange(k){
+    if (demoRange(k)) k.value = clamp(Math.round(Number(k.value) || 0), DEMO_RANGE_FLOOR, DEMO_RANGE_CAP);
+    return k;
+  }
+
   function pushHistory(){
     var k = sparkKpi();
     if (!k) return Promise.resolve(null);
@@ -422,14 +507,25 @@
   }
 
   function tick(){
+    /* A4：只有页面可见时才跳；标签页隐藏、切走、窗口最小化都停，回来继续 */
+    if (document.hidden) return;
     if (state.mode !== "demo" || state.paused || state.editing) return;
+    /* 覆盖类先夹回 [1,14]（兼容旧数据 / 任何绕过编辑的写入），再记录 before 供 +N 提示比对 */
+    state.kpis.forEach(clampRange);
     var before = state.kpis.map(function(k){ return k.value; });
 
     state.kpis.forEach(function(k){
+      var cap = demoCap(k);
       if (k.unit === "%"){
         k.value = clamp(r1(k.value + rand(-0.18, 0.18)), 55, 99);
+      } else if (demoRange(k)){
+        /* 覆盖范围类：一次最多 +1，慢步走向上限；先夹紧再走，越界值（22）当轮就被压回 ≤14 */
+        k.value = clamp(k.value + 1, DEMO_RANGE_FLOOR, DEMO_RANGE_CAP);
+      } else if (typeof cap === "number" && cap <= 60){
+        if (k.value < cap) k.value = Math.min(cap, Math.round(k.value + Math.min(1, Math.max(0, cap - k.value) * 0.3)));
       } else {
         k.value = Math.round(k.value + Math.max(1, Math.round(k.value * 0.0005 * rand(0.4, 1.6))));
+        if (typeof cap === "number") k.value = Math.min(cap, k.value);
       }
     });
     state.rows.forEach(function(r){
@@ -497,6 +593,15 @@
     if (dot) dot.classList.toggle("real", state.mode !== "demo");
     var src = $("srcNote");
     if (src) src.textContent = state.mode === "demo" ? "演示脚本模拟生成 · 非真实参与记录" : "真实录入 · 手动填写的数据";
+    /* A8：大屏正文内要能直接看到当前是演示数据还是真实录入 */
+    var flag = $("boardDemoFlag");
+    if (flag){
+      flag.textContent = state.mode === "demo" ? "演示数据 · 模拟生成，非真实参与记录" : "真实录入 · 手动填写的数据";
+      flag.hidden = false;
+      flag.classList.toggle("is-real", state.mode !== "demo");
+    }
+    var board = $("boardPanel");
+    if (board) board.setAttribute("data-mode", state.mode);
     var pause = $("pauseBtn");
     if (pause){
       pause.textContent = state.paused ? "继续" : "暂停";
@@ -514,6 +619,8 @@
 
   function setMode(mode){
     state.mode = mode === "real" ? "real" : "demo";
+    /* 切回演示模式时，把编辑期留下的越界值一并夹回合理区间 */
+    if (state.mode === "demo") state.kpis.forEach(clampRange);
     if (state.mode === "demo" && !state.history.length) pushHistory();
     save();
     syncToolbar();
@@ -523,17 +630,29 @@
     drawSpark();
   }
 
-  function setEditing(on){
-    state.editing = !!on;
-    if (state.editing) mq.wait = 0;
-    else state.prevRank = {};
+  /* 退出编辑时统一夹紧：编辑期输入框里的字符串原样保留，这样删字重输不会被「清空→夹成 1」打断；
+     退出编辑这一刻再把数值收进 [1,14]，界面立刻显示夹紧后的读数。 */
+  function closeEditing(){
+    if (state.mode === "demo") state.kpis.forEach(clampRange);
+    state.editing = false;
+    state.prevRank = {};
+    save();
     syncToolbar();
     renderKpis();
     renderRank(false);
-    if (state.editing){
-      var t = $("titleIn");
-      if (t) t.value = state.title;
-    }
+    renderSide();
+    drawSpark();
+  }
+
+  function setEditing(on){
+    if (!on){ closeEditing(); return; }
+    state.editing = true;
+    mq.wait = 0;
+    syncToolbar();
+    renderKpis();
+    renderRank(false);
+    var t = $("titleIn");
+    if (t) t.value = state.title;
     drawSpark();
   }
 
@@ -639,6 +758,8 @@
         else if (f === "value"){
           var raw = t.value.replace(/[,，\s]/g, "");
           var v = parseFloat(raw);
+          /* 输入过程中不改用户正在敲的字符串：清空输入框会得到 NaN，若当场夹成 1 就没法删字重输了。
+             越界值先照原样收下，退出编辑时统一夹紧（见 closeEditing），tick 每轮也会夹一次兜底。 */
           state.kpis[i].value = isFinite(v) ? v : 0;
           var dot = raw.indexOf(".");
           state.kpis[i].dec = dot === -1 ? 0 : clamp(raw.length - dot - 1, 0, 2);
@@ -696,6 +817,8 @@
       state.kpis = n.kpis;
       state.rows = n.rows;
     }
+    /* 旧版本可能把 22 这类越界值存进了本机；载入时就夹回 [1,14]，别等第一次 tick */
+    if (state.mode === "demo") state.kpis.forEach(clampRange);
   }
 
   function paintAll(){
@@ -724,7 +847,7 @@
         badge.classList.toggle("is-online", s.connected);
         badge.title = "数据存储：" + (s.connected ? "服务端" : "本机浏览器") + " · 场次 " + s.sessionId;
       }
-      if (note) note.textContent = "场次 " + s.sessionId;
+      if (note) note.textContent = "场次 " + sessionLabel(s.sessionId);
     });
   }
 

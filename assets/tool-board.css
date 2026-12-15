@@ -17,6 +17,51 @@
 .board{position:relative; overflow:hidden; margin-top:16px; padding:clamp(14px,2.2vw,26px); color:#FAF9F5;
   border:1px solid rgba(224,141,114,.22); background:#181715;
   box-shadow:0 50px 120px -60px rgba(0,0,0,.9), 0 0 80px -50px rgba(224,141,114,.5)}
+
+/* A1：非全屏时，常见桌面视口（含 1366×768）里大屏本体也要一屏收口、不出纵向滚动条。
+   高度由视口算，排行列表自己滚动；窄屏不锁高度，交回自然流。 */
+@media (min-width:981px){
+  .board{display:flex; flex-direction:column; height:calc(100vh - 168px); min-height:520px}
+  .board > .board-head,.board > .board-flag,.board > .board-kpis,.board > .board-foot{flex:0 0 auto}
+  .board > .board-body{flex:1 1 auto; min-height:0; grid-template-rows:minmax(0,1fr)}
+  .board > .board-body .bright{min-height:0; grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .board > .board-body .bpanel{display:flex; flex-direction:column; min-height:0; overflow:hidden}
+  .board > .board-body .bpanel-h{flex:0 0 auto}
+  .board > .board-body .rank-list{flex:1 1 auto; min-height:0; max-height:none; height:auto}
+  .board > .board-body .spark-wrap{flex:1 1 auto; min-height:48px; height:auto}
+  .board > .board-body .spark-legend{flex:0 0 auto}
+  .board > .board-body .bd-side{flex:1 1 auto; min-height:0; overflow:hidden;
+    align-content:stretch; grid-auto-rows:minmax(0,1fr); gap:1px}
+  .board > .board-body .bd-side div{align-items:center; padding:0 2px; min-height:0}
+}
+/* 1366×768 这类矮视口：页头 + 工具条收成一条，给大屏留足高度，正文首屏就能看完 */
+@media (min-width:981px) and (max-height:820px){
+  .app-top .nav{height:44px; min-height:44px}
+  .app-top{border-bottom:0}
+  .bd-toolbar{margin-top:8px; padding-bottom:8px; gap:8px}
+  .bd-seg button{padding:6px 12px; font-size:12px}
+  .bd-toolbar .bd-store{font-size:8.5px; padding:2px 6px}
+  .bd-actions{gap:4px}
+  .bd-actions .btn.sm{padding:5px 8px; font-size:11px}
+  .board{margin-top:8px; padding:clamp(12px,1.6vw,22px); height:calc(100vh - 116px); min-height:0}
+  .board > .board-head{padding-bottom:6px}
+  .board > .board-flag{margin-top:6px; padding:3px 8px; font-size:9px}
+  .board > .board-kpis{margin-top:8px}
+  .board > .board-kpis .bk{padding:9px 11px 8px}
+  .board > .board-kpis .bk .v{font-size:clamp(19px,2.1vw,26px)}
+  .board > .board-body{margin-top:8px; gap:8px}
+  .board > .board-body .bright{gap:8px}
+  .board > .board-body .bpanel{padding:9px 11px}
+  .board > .board-body .bpanel-h{margin-bottom:5px}
+  .board > .board-body .rank-list{gap:0}
+  .board > .board-body .rk-row{padding:.34em 0; font-size:12px; gap:7px;
+    grid-template-columns:20px minmax(0,1fr) minmax(36px,1.1fr) auto 30px}
+  .board > .board-body .rk-row .val{min-width:44px}
+  .board > .board-body .spark-legend{margin-top:3px}
+  .board > .board-foot{margin-top:5px; padding-top:6px}
+  .manual{margin-top:14px}
+  .manual > summary{padding:8px 0}
+}
 .board::before{content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
   background-image:linear-gradient(rgba(224,141,114,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(224,141,114,.05) 1px,transparent 1px);
   background-size:48px 48px; mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 80%)}
@@ -30,6 +75,13 @@
 .board-title .live.real{background:#E08D72; box-shadow:0 0 10px #E08D72; animation:none}
 @keyframes pulse{0%,100%{opacity:1} 50%{opacity:.35}}
 .board-meta{display:flex; gap:14px; font-family:var(--mono); font-size:9px; letter-spacing:.14em; color:#6E8AA3; text-transform:uppercase}
+
+/* A8：演示模式正文内标注；真实录入时改为提示语，样式随之变淡 */
+.board-flag{margin-top:12px; display:inline-flex; align-items:center; gap:8px;
+  padding:5px 10px; border:1px solid rgba(224,141,114,.42); background:rgba(224,141,114,.1);
+  font-family:var(--mono); font-size:10px; letter-spacing:.12em; color:#E8A98C}
+.board-flag[hidden]{display:none}
+.board-flag.is-real{border-color:rgba(93,184,114,.45); background:rgba(93,184,114,.08); color:#8FD3A0}
 
 /* 编辑条 */
 .bd-editbar{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap;
@@ -122,20 +174,47 @@
   margin-top:14px; padding-top:12px; border-top:1px solid rgba(214,206,193,.1);
   font-family:var(--mono); font-size:8.5px; letter-spacing:.08em; color:#5C7288; text-transform:uppercase}
 
-/* 全屏：面板铺满，字号随视口走 */
-.board:fullscreen{width:100%; height:100%; padding:clamp(18px,2.6vw,44px); border:0; display:flex; flex-direction:column; box-shadow:none}
-.board:fullscreen .board-kpis{margin-top:clamp(14px,2vw,26px)}
-.board:fullscreen .board-body{flex:1; min-height:0; margin-top:clamp(14px,2vw,26px)}
-.board:fullscreen .rank-list{max-height:100%; height:100%; -webkit-mask-image:none; mask-image:none}
-.board:fullscreen .bpanel{display:flex; flex-direction:column; min-height:0}
-.board:fullscreen .rank-list{flex:1; min-height:0}
-.board:fullscreen .rk-row{font-size:clamp(13px,1.05vw,19px); padding:.55em 0; grid-template-columns:2em minmax(0,1fr) minmax(3em,1.1fr) auto 3em}
-.board:fullscreen .rk-row .val{font-size:clamp(12px,.95vw,17px)}
-.board:fullscreen .bk .v{font-size:clamp(24px,2.6vw,46px)}
+/* 全屏：面板铺满，字号随视口走，一屏内收口不滚动 */
+.board:fullscreen{width:100vw; height:100vh; padding:clamp(16px,2vw,40px); border:0; display:flex; flex-direction:column;
+  overflow:hidden; box-shadow:none; background:#181715}
+.board:fullscreen .board-head{flex:0 0 auto}
+.board:fullscreen .board-flag{flex:0 0 auto; margin-top:10px; font-size:clamp(10px,.7vw,13px)}
+.board:fullscreen .board-kpis{margin-top:clamp(12px,1.6vw,22px); flex:0 0 auto}
+.board:fullscreen .board-body{flex:1 1 auto; min-height:0; margin-top:clamp(12px,1.6vw,22px);
+  grid-template-rows:minmax(0,1fr)}
+.board:fullscreen .bright{min-height:0; grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.board:fullscreen .bpanel{display:flex; flex-direction:column; min-height:0; overflow:hidden}
+.board:fullscreen .bpanel-h{flex:0 0 auto}
+.board:fullscreen .rank-list{flex:1 1 auto; min-height:0; max-height:none; height:auto;
+  -webkit-mask-image:none; mask-image:none}
+.board:fullscreen .spark-wrap{flex:1 1 auto; min-height:60px; height:auto}
+.board:fullscreen .spark-legend{flex:0 0 auto}
+.board:fullscreen .bd-side{flex:1 1 auto; min-height:0; overflow:hidden; align-content:start}
+.board:fullscreen .bd-side div{padding:clamp(4px,.55vh,9px) 2px}
+.board:fullscreen .board-foot{flex:0 0 auto; margin-top:10px}
+.board:fullscreen .rk-row{font-size:clamp(12px,.98vw,18px); padding:.5em 0; grid-template-columns:2em minmax(0,1fr) minmax(3em,1.1fr) auto 3em}
+.board:fullscreen .rk-row .val{font-size:clamp(11px,.88vw,16px)}
+.board:fullscreen .bk{padding:clamp(10px,1.2vw,20px) clamp(12px,1.3vw,22px)}
+.board:fullscreen .bk .v{font-size:clamp(22px,2.4vw,44px)}
 .board:fullscreen .bk .lb{font-size:clamp(10px,.72vw,13px)}
-.board:fullscreen .spark-wrap{height:clamp(120px,26vh,260px)}
 .board:fullscreen .bd-side div{font-size:clamp(12px,.9vw,16px)}
 .board:fullscreen .board-title{font-size:clamp(13px,1.1vw,20px)}
+
+/* 1366×768 这类矮视口：全屏时收紧留白，保证 5 张指标卡 + 排行 + 趋势 + 结构概览一屏看完 */
+@media (max-height:820px){
+  .board:fullscreen{padding:clamp(12px,1.5vw,24px)}
+  .board:fullscreen .board-flag{margin-top:8px; padding:4px 9px}
+  .board:fullscreen .board-kpis{margin-top:10px}
+  .board:fullscreen .board-body{margin-top:10px; gap:10px}
+  .board:fullscreen .bright{gap:10px}
+  .board:fullscreen .bpanel{padding:10px 12px}
+  .board:fullscreen .bpanel-h{margin-bottom:6px}
+  .board:fullscreen .bk .v{font-size:clamp(20px,2.1vw,32px)}
+  .board:fullscreen .spark-wrap{min-height:52px}
+  .board:fullscreen .spark-legend{margin-top:4px}
+  .board:fullscreen .bd-side div{padding:3px 2px}
+  .board:fullscreen .board-foot{margin-top:6px; padding-top:8px}
+}
 
 /* ---------- 使用说明 ---------- */
 .manual{margin-top:clamp(26px,4vw,44px); border-top:1px solid var(--line)}
@@ -168,8 +247,8 @@
   .rk-row{grid-template-columns:18px minmax(0,1fr) minmax(28px,.8fr) auto 28px; gap:6px; font-size:12px}
   .bk .v{font-size:20px}
 }
-@media (max-width:430px){
-  .board-kpis{grid-template-columns:1fr 1fr}
+@media (max-width:480px){
+  .board-kpis{grid-template-columns:1fr}
   .board-meta{width:100%; justify-content:space-between}
   .rk-row .mv{display:none}
   .rk-row{grid-template-columns:18px minmax(0,1fr) minmax(24px,.7fr) auto}

@@ -1,6 +1,6 @@
 /* 离线缓存 · 实时数据大屏
    版本号带日期，改页面资源时同步加一，旧缓存会在 activate 阶段清掉。 */
-var VERSION = "20261215i";
+var VERSION = "20261215j";
 var CACHE = "studio-board-" + VERSION;
 
 var ASSETS = [

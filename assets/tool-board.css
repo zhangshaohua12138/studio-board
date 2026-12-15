@@ -11,7 +11,7 @@
 .bd-seg button:hover{color:var(--ink)}
 .bd-seg button[aria-pressed="true"]{background:var(--accent); color:#fff}
 .bd-actions{display:flex; flex-wrap:wrap; gap:7px}
-.bd-actions .btn[aria-pressed="true"]{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
+.bd-actions .btn[aria-pressed="true"]{border-color:var(--accent); color:var(--accent-text); background:var(--accent-soft)}
 
 /* ---------- 大屏本体 ---------- */
 .board{position:relative; overflow:hidden; margin-top:16px; padding:clamp(14px,2.2vw,26px); color:#FAF9F5;
@@ -221,7 +221,7 @@
 .manual > summary{display:flex; align-items:center; gap:9px; padding:15px 0; cursor:pointer; list-style:none;
   font-family:var(--mono); font-size:12px; letter-spacing:.14em; color:var(--muted); text-transform:uppercase}
 .manual > summary::-webkit-details-marker{display:none}
-.manual > summary::before{content:"+"; color:var(--accent); font-size:14px; line-height:1}
+.manual > summary::before{content:"+"; color:var(--accent-text); font-size:14px; line-height:1}
 .manual[open] > summary::before{content:"−"}
 .manual > summary:hover{color:var(--ink)}
 .manual-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(18px,3vw,38px); padding:4px 0 28px}
